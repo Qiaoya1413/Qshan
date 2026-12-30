@@ -1,0 +1,42 @@
+#!name = 百度网盘去广告
+#!desc = 移除开屏广告、视频前贴片广告、首页卡片与传输广告、各类弹窗及创建分享拿现金推广，精简工具栏；精准保留视频字幕加载与分享链接自定义功能。
+#!openUrl = https://apps.apple.com/app/id547166701
+#!author = Qiaoya1413
+#!tag = 去广告
+#!loon_version = 3.5.1(998)
+#!homepage = https://github.com/Qiaoya1413/Qshan
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduNetDisk.png
+#!date = 2026-12-30
+
+[Rewrite]
+# 应用配置
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then reject_dict(200)
+
+# 系统配置（仅精准剔除开屏与商业广告区，保留 video_subtitle_config_area 与 switch_config_area 等字幕/自定义分享配置）
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then response.json.jq("del(.iphone_splash_base_config_area, .iphone_splash_bidding_config_area, .iphone_splash_cold_bidding_config_area, .iphone_splash_hot_bidding_config_area, .splash_advertise_fetch_config_area, .splash_advertise_type_area, .splash_uid_shield_area, .thrid_ad_buads_service, .thrid_ad_funads_service, .business_ad_config_area, .ios_ad_crowd_config_area, .abroad_advertise_config_area, .bdnc_commerce_video_ad_area_pad, .business_video_ad_area, .document_advertisement_area)")
+
+# 说明：/api/plugin/get? 必须放行，拦截会导致重装后视频字幕无法加载渲染
+
+# 签到任务配置
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
+
+# 弹窗配置、信息流广告
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\?/i then reject_dict(200)
+
+# 广告配置
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\?/i then reject_dict(200)
+
+# 视频前贴片广告与商业 DSP 广告
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/(buy\/ad\/(get|conf)|rest\/2\.0\/membership\/advertise\/dsp)/i then reject_dict(200)
+
+# 创建分享页「创建分享拿现金」分销推广提示
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/2\.0\/xpan\/fx\/user/i then reject_dict(200)
+
+# 搜索 - 热搜、智能推荐
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/recommend\/query\/list\?/i then reject_dict(200)
+
+# 工具栏精简（隐藏小说、短剧、打印、求职）
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\?/i then response.json.jq(".data.data |= map(select(.type != \"novel\" and .type != \"shortplay\" and .type != \"print\" and .type != \"job_hunt\"))")
+
+[MitM]
+hostname = pan.baidu.com
