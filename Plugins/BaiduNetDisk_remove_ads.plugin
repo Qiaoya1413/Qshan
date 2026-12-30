@@ -1,5 +1,5 @@
 #!name = 百度网盘去广告
-#!desc = 移除开屏广告、视频前贴片广告、首页卡片与传输广告、各类弹窗及创建分享拿现金推广，精简工具栏；精准保留视频字幕加载、SVIP 特权、分享链接自定义与自动填充提取码功能。
+#!desc = 移除开屏广告、视频前贴片广告、首页卡片与传输广告、各类弹窗及创建分享拿现金推广，精简工具栏；请求阶段精准屏蔽 getsyscfg 广告区并零改写高速透传响应，100% 完整保留视频字幕加载、自动填充提取码、自定义提取码、群名片、我的分享管理通知及 SVIP 特权。
 #!openUrl = https://apps.apple.com/app/id547166701
 #!author = Qiaoya1413
 #!tag = 去广告
@@ -9,11 +9,12 @@
 #!date = 2026-12-30
 
 [Rewrite]
-# 应用配置（精准剔除视频贴片预加载、活动弹窗、借现金、小说书架及广告/分销开关，完整保留 share_config / public_chain_share_setting / private_privilege 等分享与 SVIP 特权）
+# 应用配置（<64KB 响应，精准剔除视频贴片预加载、活动弹窗、借现金、小说书架及广告/分销开关，保留分享与 SVIP 特权）
 response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then response.json.jq("if (.list | type) == \"array\" then .list |= map(select(.conf_key != \"private_video_preload\" and .conf_key != \"public_activite_setting\" and .conf_key != \"novel_service_bookshelf\" and .conf_key != \"private_grid_settingpage_feature_version\") | if .conf_key == \"public_system_setting\" and (.value | type) == \"string\" then .value |= (try (fromjson | .advertise_video_switch = 0 | .advertise_video_download_switch = 0 | .setting_page_advertise_banner_present_switch = 0 | .commerce_qrcode_duxiaoman_switch = 0 | .how_share_distribution_prompt = 0 | .share_distribution_prompt = \"\" | tojson) catch .) else . end) else . end")
 
-# 系统配置（仅精准移除开屏与商业广告区，保留 video_subtitle_config_area 与 switch_config_area 等字幕/自动填充提取码/自定义分享配置）
-response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then response.json.jq("del(.iphone_splash_base_config_area, .iphone_splash_bidding_config_area, .iphone_splash_cold_bidding_config_area, .iphone_splash_hot_bidding_config_area, .splash_advertise_fetch_config_area, .splash_advertise_type_area, .splash_uid_shield_area, .thrid_ad_buads_service, .thrid_ad_funads_service, .business_ad_config_area, .ios_ad_crowd_config_area, .abroad_advertise_config_area, .bdnc_commerce_video_ad_area_pad, .business_video_ad_area, .document_advertisement_area)")
+# 系统配置（请求阶段直接将 15 个开屏与商业广告区键名替换为占位符，服务器不返回广告区；
+# 响应阶段零改写直接透传，彻底避免 HTTP/2 大响应体超时断流，完整保留自动填充提取码、群名片、我的分享管理及视频字幕）
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then request.body.replace(/(?:iphone_splash_base_config_area|iphone_splash_bidding_config_area|iphone_splash_cold_bidding_config_area|iphone_splash_hot_bidding_config_area|splash_advertise_fetch_config_area|splash_advertise_type_area|splash_uid_shield_area|thrid_ad_buads_service|thrid_ad_funads_service|business_ad_config_area|ios_ad_crowd_config_area|abroad_advertise_config_area|bdnc_commerce_video_ad_area_pad|business_video_ad_area|document_advertisement_area)/i, "ad_blocked")
 
 # 说明：/api/plugin/get? 必须放行，拦截会导致重装后视频字幕无法加载渲染（含 subfont.ttf.zip 字体包）
 
