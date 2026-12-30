@@ -1,48 +1,49 @@
-#!name = 去广告插件
-#!desc = 自用开屏与页面广告净化插件
-#!loon_version = 3.5.1(983)
-#!date = 2026-11-26
+#!name = 自用去广告合集
+#!desc = 多款常用国内 App 开屏广告、首页卡片、横幅及网页广告净化插件（按出行、金融、购物生活、社交工具、网页标准分类）。
+#!author = Qiaoya1413
+#!tag = 去广告
+#!loon_version = 3.5.1(998)
+#!homepage = https://github.com/Qiaoya1413/Qshan
+#!date = 2026-12-30
+
+[Rule]
+# > 苏e行 - 第三方广告 SDK 整域拦截（免 MITM 直拒）
+DOMAIN,ad.shunchangzhixing.com,REJECT
+DOMAIN,inner.shunchangzhixing.com,REJECT
+DOMAIN,static.shunchangzhixing.com,REJECT
 
 [Rewrite]
 # =============== 出行与地图 =============== #
 # > 高德地图 - AI 推荐
 request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\//i then reject_dict(200)
 
-# > 交管 12123
+# > 交管 12123 - 开屏与页面广告
 request if ${url} ~= /^https:\/\/gab\.122\.gov\.cn\/eapp\/m\/sysquery\/adver/i then reject_dict(200)
 
-# > 苏e行
-request if ${url} ~= /^https?:\/\/api\.bwton\.com\/bas\/ad/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/api\.bwton\.com\/bff\/app\/index\/goods/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/api\.bwton\.com\/bff\/app\/index\/recommend/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/api\.bwton\.com\/bff\/app\/h5\/v1\/station\/goods/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/(?:ad|inner|static)\.shunchangzhixing\.com\//i then reject(404)
+# > 苏e行 - 开屏、推荐商品、站点商城与广告上报
+request if ${url} ~= /^https?:\/\/api\.bwton\.com\/(?:bas\/ad|bff\/app\/(?:index\/(?:goods|recommend)|h5\/v1\/station\/goods))/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/ad\.bwton\.com\/(?:infoConfig|setGInfo)/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/sdk\.hzzfcm\.com\/report/i then reject(200)
 
 # =============== 金融与银行 =============== #
-# > 广发精彩 - 开屏广告
-request if ${url} ~= /^https?:\/\/static\.95508\.com\/mmg\/images\/ads\/.+\/(.+1125?.+2436|.+%.+%|.+_.+_)/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/images\/apppopupads/i then reject_dict(200)
+# > 广发发现精彩 - 开屏与弹窗广告
+request if ${url} ~= /^https?:\/\/static\.95508\.com\/mmg\/(?:images\/ads\/.+\/(?:.+1125?.+2436|.+%.+%|.+_.+_)|ciop\/sysabbr\/cmep\/images\/apppopupads)/i then reject_dict(200)
 
-# > 建设银行
-request if ${url} ~= /^http:\/\/image1\.ccb\.com\/newsinfo\/eBranch\/check\/(?:nf\/newfin\/activity|po\/poortheme\/activity)\/\w+\.png/i then reject(404)
+# > 建设银行 - 活动横幅与主题广告
+request if ${url} ~= /^https?:\/\/image1\.ccb\.com\/newsinfo\/eBranch\/check\/(?:nf\/newfin\/activity|po\/poortheme\/activity)\/\w+\.png/i then reject(404)
 
-# > 友邦
+# > 友邦保险 - 广告资源
 request if ${url} ~= /^https?:\/\/e-static\.aia\.com\.cn\/kyh\/resourcefolder\/ads/i then reject_dict(200)
 
-# > 云闪付
+# > 云闪付 - 开屏大图广告
 request if ${url} ~= /^https:\/\/wallet\.95516\.com(?::10533)?\/s\/wl\/icon\/large\/1/i then reject(404)
 
-# > 招商银行
-# 开屏广告
+# > 招商银行（掌上生活） - 开屏、设置栏广告与首页弹窗
 request if ${url} ~= /^https?:\/\/mbasecc\.(?:bas|bcs)\.cmbchina\.com\/Edge\/api\/mlife\.clientface\.clientservice\.api\.advertiseService\/preCacheAdvertiseSec/i then reject_dict(200)
-# 设置栏目内广告
 request if ${url} ~= /^https?:\/\/intellicc\.bas\.cmbchina\.com\/Edge\/api\/mlife\.intelli\.render\.api\.render\/getDynamicDataSec/i then reject(404)
-# 首页随机弹窗
 request if ${url} ~= /^https?:\/\/intellicc\.bcs\.cmbchina\.com\/Edge\/api\/mlife\.intelli\.adrender\.api\.AdWork\/getAdsBySlotId/i then reject_dict(200)
 
-# > 中国银行
+# > 中国银行 - 开屏与推广图
 request if ${url} ~= /^https:\/\/mbs\.boc\.cn\/ubas-mgateway-static\/images\/advertType\/.+\.jpg/i then reject_dict(200)
 
 # =============== 购物与生活 =============== #
@@ -53,72 +54,64 @@ request if ${url} ~= /^https?:\/\/cdn\.poizon\.com\/node-common\/.*\.jpg/i then 
 # > 京东 - 开屏广告
 request if ${url} ~= /^https?:\/\/m\.360buyimg\.com\/mobilecms\/s1125x2436_jfs/i then reject_dict(200)
 
-# > 绿城生活
+# > 绿城生活 - 广告接口
 request if ${url} ~= /^https:\/\/apiv50-ios\.4001113900\.com:7000\/ad/i then reject_dict(200)
 
-# > 猫眼
-request if ${url} ~= /^https:\/\/p0\.pipi\.cn\/(?:adAdmin|mediaplus\/maoyantong_ads_fe)\/\w+\.jpg\?imageMogr2\/quality\//i then reject_dict(200)
-request if ${url} ~= /^https:\/\/p0\.pipi\.cn\/(?:adAdmin|mediaplus\/maoyantong_ads_fe)\/\w+\.(?:jpg|png)\?imageMogr2\/thumbnail\/(?:860x0|!165x165|!1049x1169)/i then reject_dict(200)
+# > 猫眼 - 开屏与卡片广告图
+request if ${url} ~= /^https:\/\/p0\.pipi\.cn\/(?:adAdmin|mediaplus\/maoyantong_ads_fe)\/\w+\.(?:jpg\?imageMogr2\/quality\/|(?:jpg|png)\?imageMogr2\/thumbnail\/(?:860x0|!165x165|!1049x1169))/i then reject_dict(200)
 
-# > 美团 & 美团外卖
-request if ${url} ~= /^http:\/\/wmapi\.meituan\.com\/api\/v7\/(?:loadInfo|openscreen|startpicture)/i then reject_dict(200)
+# > 美团 & 美团外卖 - 开屏与品牌广告素材
+request if ${url} ~= /^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(?:loadInfo|openscreen|startpicture)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/flowplus\.meituan\.net\/v1\/mss_\w+\/linglong\/\d+\.jpg/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf_\d+\.json/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip$/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/s3plus\.meituan\.net\/(?:ocean-blk-index\/index\/blk_conf_\d+\.json|v1\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip$)/i then reject_dict(200)
 
 # > 识货 - 开屏广告
 request if ${url} ~= /^https?:\/\/sh-gateway\.shihuo\.cn\/v\d\/services\/sh-adapi\/home\/(?:screen|ad)/i then reject(404)
-request if ${url} ~= /^https?:\/\/static\.shihuocdn\.cn\/admin\/imgs\/202[0-9]{5}\/[a-z0-9]{32}_513x777\.png/i then reject(200)
-request if ${url} ~= /^https?:\/\/static\.shihuocdn\.cn\/admin\/imgs\/202[0-9]{5}\/[a-z0-9]{32}_750x1624\.png/i then reject(200)
+request if ${url} ~= /^https?:\/\/static\.shihuocdn\.cn\/admin\/imgs\/202[0-9]{5}\/[a-z0-9]{32}_(?:513x777|750x1624)\.png/i then reject(200)
 
-# > 网上国网
+# > 网上国网 - 开屏引导页
 request if ${url} ~= /^https:\/\/osg-service\.sgcc\.com\.cn:18600\/emss-pfa-appset-front\/bootpageoutter\//i then reject_dict(200)
 
-# > 下厨房
+# > 下厨房 - 广告接口
 request if ${url} ~= /^https?:\/\/api\.xiachufang\.com\/v\d\/ad\//i then reject(404)
 
-# > 易捷加油
-# 开屏广告
+# > 易捷加油 - 开屏与底部横幅广告
 request if ${url} ~= /^https:\/\/a\.sinopecsales\.com\/app\/cms/i then reject_dict(200)
-# 底部横幅广告
 request if ${url} ~= /^https?:\/\/ocrifs\.ejoy\.sinopec\.com\/advertitfs\/advert\/findAdvertInfo/i then reject_dict(200)
 
 # =============== 社交与工具 =============== #
-# > 爱思助手
+# > 爱思助手 - 开屏、热搜与广告回调
 request if ${url} ~= /^https:\/\/list-app-m\.i4\.cn\/(?:adclickcb|getHotSearchList|getopfstadinfo)\.xhtml/i then reject(404)
 
-# > 百度文库
+# > 百度文库 - 页面广告
 request if ${url} ~= /^https?:\/\/appwk\.baidu\.com\/xpage\/interface\/wknaad/i then reject_dict(200)
 
 # > 豆瓣 - 开屏广告
 request if ${url} ~= /^https:\/\/api\.douban\.com\/v2\/app_ads\/splash_show/i then reject_dict(200)
 
-# > 记艺
-request if ${url} ~= /^http:\/\/art-memory\.com\/jy-rest\/jyData\/getAddPic/i then reject_dict(200)
+# > 记艺 - 开屏广告图
+request if ${url} ~= /^https?:\/\/art-memory\.com\/jy-rest\/jyData\/getAddPic/i then reject_dict(200)
 
-# > 今日水印相机
-request if ${url} ~= /^http:\/\/api\.sogaha\.cn\/ssp\/ad\/get\?ip/i then reject_dict(200)
+# > 今日水印相机 - SSP 广告
+request if ${url} ~= /^https?:\/\/api\.sogaha\.cn\/ssp\/ad\/get\?ip/i then reject_dict(200)
 
-# > 搜狗输入法
-# 开屏广告
+# > 搜狗输入法 - 开屏广告与游戏中心
 request if ${url} ~= /^https?:\/\/(?:ios|android)\.sogou\.com\/[^\/]+\/sogou_input_[^\/]+\/[^\/]+\/index\.html/i then reject(404)
-# 游戏中心
 request if ${url} ~= /^https?:\/\/h5api\.sginput\.qq\.com\/v1\/gcenter\/ios\/homepage/i then reject_dict(200)
 
-# > 微信
+# > 微信 - 公众号文章内广告与推荐流
 request if ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(?:cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)/i then reject_dict(200)
 
-# > 小猿搜题
+# > 小猿搜题 - 开屏广告
 request if ${url} ~= /^https:\/\/xyst\.yuanfudao\.com\/iphone\/splashesV2\//i then reject_dict(200)
 
 # =============== 网页广告 =============== #
-# > gying.org
-request if ${url} ~= /^https:\/\/ntvpforever\.com\/in\/multy/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/b2279fe066\.be3413a996\.com\/in\/multy/i then reject_dict(200)
+# > gying.org - 网页弹窗与悬浮广告
+request if ${url} ~= /^https:\/\/(?:ntvpforever\.com|b2279fe066\.be3413a996\.com)\/in\/multy/i then reject_dict(200)
 
-# > sukebei.nyaa.si
+# > sukebei.nyaa.si - 第三方广告 SDK
 request if ${url} ~= /^https:\/\/cdn\.tsyndicate\.com\/sdk\/v1/i then reject(200)
 
-[Mitm]
-hostname = a.sinopecsales.com, ad.bwton.com, ad.shunchangzhixing.com, ai.amap.com, android.sogou.com, api.bwton.com, api.douban.com, api.sogaha.cn, api.xiachufang.com, apiv50-ios.4001113900.com, app.dewu.com, appwk.baidu.com, art-memory.com, b2279fe066.be3413a996.com, cdn.poizon.com, cdn.tsyndicate.com, e-static.aia.com.cn, flowplus.meituan.net, gab.122.gov.cn, h5api.sginput.qq.com, image1.ccb.com, img.meituan.net, inner.shunchangzhixing.com, intellicc.bas.cmbchina.com, intellicc.bcs.cmbchina.com, ios.sogou.com, list-app-m.i4.cn, m.360buyimg.com, mbasecc.bas.cmbchina.com, mbasecc.bcs.cmbchina.com, mbs.boc.cn, mp.weixin.qq.com, ntvpforever.com, ocrifs.ejoy.sinopec.com, osg-service.sgcc.com.cn, p0.pipi.cn, s3plus.meituan.net, sdk.hzzfcm.com, sh-gateway.shihuo.cn, static.95508.com, static.shihuocdn.cn, static.shunchangzhixing.com, wallet.95516.com, wmapi.meituan.com, xyst.yuanfudao.com
+[MitM]
+hostname = a.sinopecsales.com, ad.bwton.com, ai.amap.com, android.sogou.com, api.bwton.com, api.douban.com, api.sogaha.cn, api.xiachufang.com, apiv50-ios.4001113900.com, app.dewu.com, appwk.baidu.com, art-memory.com, b2279fe066.be3413a996.com, cdn.poizon.com, cdn.tsyndicate.com, e-static.aia.com.cn, flowplus.meituan.net, gab.122.gov.cn, h5api.sginput.qq.com, image1.ccb.com, img.meituan.net, intellicc.bas.cmbchina.com, intellicc.bcs.cmbchina.com, ios.sogou.com, list-app-m.i4.cn, m.360buyimg.com, mbasecc.bas.cmbchina.com, mbasecc.bcs.cmbchina.com, mbs.boc.cn, mp.weixin.qq.com, ntvpforever.com, ocrifs.ejoy.sinopec.com, osg-service.sgcc.com.cn, p0.pipi.cn, s3plus.meituan.net, sdk.hzzfcm.com, sh-gateway.shihuo.cn, static.95508.com, static.shihuocdn.cn, wallet.95516.com, wmapi.meituan.com, xyst.yuanfudao.com
