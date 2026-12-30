@@ -13,12 +13,13 @@ Qshan/
 │   └── myblockads.plugin                 # 自用多应用开屏与页面广告净化
 └── Rules/                                # Loon 远程分流规则集（按策略类型标准分类，不含策略字段）
     ├── Direct/
-    │   └── AppleService.lsr              # 苹果推送 / Apple ID / App Store / iCloud 直连
+    │   ├── AppleService.lsr              # 苹果推送 / Apple ID / App Store / iCloud 直连
+    │   └── ChinaDirect.lsr               # 中国大陆常用应用、电商、银行、影音与资源站分流
     ├── Reject/
     │   ├── AppleUpdate.lsr               # 屏蔽苹果 iOS / macOS 系统更新
     │   └── Block.lsr                     # 广告与隐私追踪域名拦截
     └── Proxy/
-        └── Proxy.lsr                     # 常用海外服务、社区与站点代理分流
+        └── Proxy.lsr                     # 国际代理分流（AI / 开发 / Google / 社媒 / 流媒体 / 社区）
 ```
 
 ## 插件列表（Plugins）
@@ -37,16 +38,18 @@ Qshan/
 | 分类 | 规则集 | 推荐策略 | Raw 订阅地址 |
 | :--- | :--- | :--- | :--- |
 | Direct | AppleService | `DIRECT` | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Direct/AppleService.lsr` |
+| Direct | ChinaDirect | `境内策略` / `DIRECT` | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Direct/ChinaDirect.lsr` |
 | Reject | AppleUpdate | `REJECT` | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/AppleUpdate.lsr` |
 | Reject | Block | `REJECT` | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/Block.lsr` |
-| Proxy | Proxy | `PROXY`（或自定节点组） | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Proxy/Proxy.lsr` |
+| Proxy | Proxy | `代理策略` / `PROXY` | `https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Proxy/Proxy.lsr` |
 
 ### `[Remote Rule]` 引用示例
 
 ```ini
 [Remote Rule]
-https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Direct/AppleService.lsr, policy=DIRECT, tag=Apple服务, enabled=true
-https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/AppleUpdate.lsr, policy=REJECT, tag=屏蔽苹果更新, enabled=true
-https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/Block.lsr, policy=REJECT, tag=广告拦截, enabled=true
-https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Proxy/Proxy.lsr, policy=PROXY, tag=代理分流, enabled=true
+https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/AppleUpdate.lsr, policy=REJECT, tag=屏蔽更新, enabled=false
+https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Reject/Block.lsr, policy=REJECT, tag=广告净化, enabled=true
+https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Proxy/Proxy.lsr, policy=代理策略, tag=自建分流, enabled=true
+https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Direct/AppleService.lsr, policy=DIRECT, tag=苹果服务, enabled=true
+https://raw.githubusercontent.com/Qiaoya1413/Qshan/main/Rules/Direct/ChinaDirect.lsr, policy=境内策略, tag=大陆分流, enabled=true
 ```

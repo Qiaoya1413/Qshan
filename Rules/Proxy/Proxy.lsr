@@ -1,35 +1,121 @@
-# 名称：Proxy 代理分流规则集
-# 说明：适用于 Loon [Remote Rule]，建议指向代理策略组
+# 名称：Proxy 国际代理分流规则集
+# 说明：适用于 Loon [Remote Rule]，建议指向 代理策略（Telegram 已独立分流，此处不重复收录）
 # 更新：2026-12-30
 
-# > 开发与代码托管
+# > 开发、代码托管与云服务
 DOMAIN-SUFFIX,bit.ly
+DOMAIN-SUFFIX,cloudflare.com
+DOMAIN-SUFFIX,docker.com
+DOMAIN-SUFFIX,docker.io
+DOMAIN-SUFFIX,ghcr.io
 DOMAIN-SUFFIX,github.com
 DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,githubassets.com
+DOMAIN-SUFFIX,githubusercontent.com
 DOMAIN-SUFFIX,gitlab.com
+DOMAIN-SUFFIX,gitlab.io
+DOMAIN-SUFFIX,huggingface.co
+DOMAIN-SUFFIX,jsdelivr.net
+DOMAIN-SUFFIX,npmjs.org
+DOMAIN-SUFFIX,pages.dev
+DOMAIN-SUFFIX,pypi.org
+DOMAIN-SUFFIX,stackoverflow.com
+DOMAIN-SUFFIX,vercel.com
+DOMAIN-SUFFIX,workers.dev
 
-# > Google 与 YouTube
+# > AI 服务与大模型
+DOMAIN-SUFFIX,aistudio.google.com
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,cursor.com
+DOMAIN-SUFFIX,cursor.sh
+DOMAIN-SUFFIX,deepmind.com
+DOMAIN-SUFFIX,gemini.google.com
+DOMAIN-SUFFIX,grok.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,x.ai
+
+# > Google 与 YouTube 完整生态
+DOMAIN-SUFFIX,android.com
+DOMAIN-SUFFIX,ggpht.com
 DOMAIN-SUFFIX,gmail.com
 DOMAIN-SUFFIX,google.com
+DOMAIN-SUFFIX,google.com.hk
 DOMAIN-SUFFIX,googleapis.com
+DOMAIN-SUFFIX,googleusercontent.com
 DOMAIN-SUFFIX,googlevideo.com
+DOMAIN-SUFFIX,gstatic.com
 DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,gvt2.com
+DOMAIN-SUFFIX,gvt3.com
+DOMAIN-SUFFIX,recaptcha.net
+DOMAIN-SUFFIX,withyoutube.com
 DOMAIN-SUFFIX,youtu.be
 DOMAIN-SUFFIX,youtube.com
 DOMAIN-SUFFIX,yt.be
 DOMAIN-SUFFIX,yt3.ggpht.com
 DOMAIN-SUFFIX,ytimg.com
 
-# > 社交平台
-DOMAIN,pbs.twimg.com
+# > 社交媒体与通讯
+DOMAIN-SUFFIX,cdninstagram.com
+DOMAIN-SUFFIX,discord.com
+DOMAIN-SUFFIX,discord.gg
+DOMAIN-SUFFIX,discordapp.com
+DOMAIN-SUFFIX,discordapp.net
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,fbcdn.net
+DOMAIN-SUFFIX,instagram.com
+DOMAIN-SUFFIX,redd.it
+DOMAIN-SUFFIX,reddit.com
+DOMAIN-SUFFIX,redditmedia.com
+DOMAIN-SUFFIX,redditstatic.com
+DOMAIN-SUFFIX,t.co
+DOMAIN-SUFFIX,threads.net
+DOMAIN-SUFFIX,twimg.com
 DOMAIN-SUFFIX,twitter.com
+DOMAIN-SUFFIX,whatsapp.com
+DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,x.com
 
-# > 技术社区与论坛
-DOMAIN-SUFFIX,nodeseek.com
-DOMAIN-SUFFIX,v2ex.com
+# > 国际流媒体、资讯与效率工具
+DOMAIN-SUFFIX,archive.org
+DOMAIN-SUFFIX,dropbox.com
+DOMAIN-SUFFIX,ipinfo.io
+DOMAIN-SUFFIX,ipleak.net
+DOMAIN-SUFFIX,medium.com
+DOMAIN-SUFFIX,mega.nz
+DOMAIN-SUFFIX,netflix.com
+DOMAIN-SUFFIX,nflxext.com
+DOMAIN-SUFFIX,nflximg.net
+DOMAIN-SUFFIX,nflxso.net
+DOMAIN-SUFFIX,nflxvideo.net
+DOMAIN-SUFFIX,ooklaserver.net
+DOMAIN-SUFFIX,proton.me
+DOMAIN-SUFFIX,protonmail.com
+DOMAIN-SUFFIX,scdn.co
+DOMAIN-SUFFIX,speedtest.net
+DOMAIN-SUFFIX,spotify.com
+DOMAIN-SUFFIX,twitch.tv
+DOMAIN-SUFFIX,vimeo.com
+DOMAIN-SUFFIX,wikimedia.org
+DOMAIN-SUFFIX,wikipedia.org
 
-# > 资源站点与 PT
+# > 技术社区、影视刮削、字幕与 PT 站点
 DOMAIN,www.leijing1.com
+DOMAIN-SUFFIX,hostloc.com
+DOMAIN-SUFFIX,imdb.com
+DOMAIN-SUFFIX,linux.do
 DOMAIN-SUFFIX,m-team.cc
+DOMAIN-SUFFIX,nodeseek.com
 DOMAIN-SUFFIX,nyaa.si
+DOMAIN-SUFFIX,opensubtitles.org
+DOMAIN-SUFFIX,subhd.tv
 DOMAIN-SUFFIX,t66y.com
+DOMAIN-SUFFIX,themoviedb.org
+DOMAIN-SUFFIX,thetvdb.com
+DOMAIN-SUFFIX,tmdb.org
+DOMAIN-SUFFIX,v2ex.com

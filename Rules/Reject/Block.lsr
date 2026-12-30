@@ -4,6 +4,7 @@
 
 # > 安全浏览限制与设备指纹追踪
 DOMAIN,lookup.api.bsb.baidu.com
+DOMAIN,uc.cmd
 DOMAIN-SUFFIX,shuzilm.cn
 DOMAIN-SUFFIX,u3.ucweb.com
 DOMAIN-KEYWORD,safebrowsing.
