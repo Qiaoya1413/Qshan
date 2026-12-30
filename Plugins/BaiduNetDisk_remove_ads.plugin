@@ -1,5 +1,5 @@
 #!name = 百度网盘去广告
-#!desc = 移除开屏广告、视频前贴片广告、我的页面游戏中心/SVIP10福利横幅/任务系统广告、首页卡片与弹窗及创建分享拿现金推广，精简工具栏；请求阶段精准屏蔽 getsyscfg 广告与商业推广区并零改写透传响应，100% 完整保留视频字幕加载、自动填充提取码、自定义提取码、群名片、我的分享管理通知及 SVIP 特权。
+#!desc = 移除开屏广告、视频前贴片广告、我的页面游戏中心/SVIP10福利横幅/任务系统广告、首页卡片与弹窗、分享页群名片/生成特殊口令/创建分享拿现金推广，精简工具栏；请求阶段精准屏蔽 getsyscfg 广告与推广区并零改写透传响应，100% 完整保留视频字幕加载、自动填充提取码、自定义提取码、我的分享管理通知及 SVIP 特权。
 #!openUrl = https://apps.apple.com/app/id547166701
 #!author = Qiaoya1413
 #!tag = 去广告
@@ -12,11 +12,14 @@
 # 应用配置（<64KB 响应，精准剔除视频贴片预加载、活动弹窗、借现金、小说书架及广告/分销开关，保留分享与 SVIP 特权）
 response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then response.json.jq("if (.list | type) == \"array\" then .list |= map(select(.conf_key != \"private_video_preload\" and .conf_key != \"public_activite_setting\" and .conf_key != \"novel_service_bookshelf\" and .conf_key != \"private_grid_settingpage_feature_version\") | if .conf_key == \"public_system_setting\" and (.value | type) == \"string\" then .value |= (try (fromjson | .advertise_video_switch = 0 | .advertise_video_download_switch = 0 | .setting_page_advertise_banner_present_switch = 0 | .commerce_qrcode_duxiaoman_switch = 0 | .how_share_distribution_prompt = 0 | .share_distribution_prompt = \"\" | tojson) catch .) else . end) else . end")
 
-# 系统配置（请求阶段屏蔽 15 个开屏/商业广告区 + 我的页面游戏中心/SVIP10福利/任务系统/商业引导/弹窗推广区；
-# 响应阶段零改写高速透传，彻底避免 HTTP/2 大包超时断流，完整保留自动填充提取码、自定义提取码、群名片、我的分享管理及视频字幕）
-request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then request.body.replace(/(?:iphone_splash_base_config_area|iphone_splash_bidding_config_area|iphone_splash_cold_bidding_config_area|iphone_splash_hot_bidding_config_area|splash_advertise_fetch_config_area|splash_advertise_type_area|splash_uid_shield_area|thrid_ad_buads_service|thrid_ad_funads_service|business_ad_config_area|ios_ad_crowd_config_area|abroad_advertise_config_area|bdnc_commerce_video_ad_area_pad|business_video_ad_area|document_advertisement_area|bdnc_commerce_config_area|bdnc_commerce_expire_alert_area|bdpan_home_launched_alert_config_area|business_guide_config_area|coinCenter_area|enterprise_banner_area|ios_novel_commerce_config_area|my_settings|personal_activity_area|public_guide_config|scan_all_tool_banner_area|scan_home_alert_area|spring_festival_activity_area|transVipShow_always_area|widget_guide_area)/i, "ad_blocked")
+# 系统配置（请求阶段屏蔽 15 个开屏/商业广告区 + 我的页面游戏中心/SVIP10福利/任务系统/商业引导/弹窗推广区 + 分享页群名片；
+# 响应阶段零改写高速透传，彻底避免 HTTP/2 大包超时断流，完整保留自动填充提取码、自定义提取码、我的分享管理及视频字幕）
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then request.body.replace(/(?:iphone_splash_base_config_area|iphone_splash_bidding_config_area|iphone_splash_cold_bidding_config_area|iphone_splash_hot_bidding_config_area|splash_advertise_fetch_config_area|splash_advertise_type_area|splash_uid_shield_area|thrid_ad_buads_service|thrid_ad_funads_service|business_ad_config_area|ios_ad_crowd_config_area|abroad_advertise_config_area|bdnc_commerce_video_ad_area_pad|business_video_ad_area|document_advertisement_area|bdnc_commerce_config_area|bdnc_commerce_expire_alert_area|bdpan_home_launched_alert_config_area|business_guide_config_area|coinCenter_area|enterprise_banner_area|iOS_share_with_group_area|ios_novel_commerce_config_area|my_settings|personal_activity_area|public_guide_config|scan_all_tool_banner_area|scan_home_alert_area|spring_festival_activity_area|transVipShow_always_area|widget_guide_area)/i, "ad_blocked")
 
 # 说明：/api/plugin/get? 必须放行，拦截会导致重装后视频字幕无法加载渲染（含 subfont.ttf.zip 字体包）
+
+# 分享页精简：隐藏「生成特殊口令」开关
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/commandWord\/allowAccess/i then response.json.jq(".data.is_allow = false")
 
 # 签到任务与金币任务系统
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
