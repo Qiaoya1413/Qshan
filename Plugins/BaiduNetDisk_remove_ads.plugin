@@ -1,5 +1,5 @@
 #!name = 百度网盘去广告
-#!desc = 移除开屏广告、视频前贴片广告、首页卡片与传输广告、各类弹窗及创建分享拿现金推广，精简工具栏；精准保留视频字幕加载与分享链接自定义功能。
+#!desc = 移除开屏广告、视频前贴片广告、首页卡片与传输广告、各类弹窗及创建分享拿现金推广；精简工具栏、我的页面（移除金币乐园/我的收藏/我的证件/转存与订阅）及底部库库 AI 入口；精准保留视频字幕加载与分享链接自定义功能。
 #!openUrl = https://apps.apple.com/app/id547166701
 #!author = Qiaoya1413
 #!tag = 去广告
@@ -12,13 +12,20 @@
 # 应用配置
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then reject_dict(200)
 
-# 系统配置（仅精准剔除开屏与商业广告区，保留 video_subtitle_config_area 与 switch_config_area 等字幕/自定义分享配置）
-response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then response.json.jq("del(.iphone_splash_base_config_area, .iphone_splash_bidding_config_area, .iphone_splash_cold_bidding_config_area, .iphone_splash_hot_bidding_config_area, .splash_advertise_fetch_config_area, .splash_advertise_type_area, .splash_uid_shield_area, .thrid_ad_buads_service, .thrid_ad_funads_service, .business_ad_config_area, .ios_ad_crowd_config_area, .abroad_advertise_config_area, .bdnc_commerce_video_ad_area_pad, .business_video_ad_area, .document_advertisement_area)")
+# 系统配置：
+# 1. 移除开屏广告、商业广告区及我的页面金币乐园配置区（personal_activity_area / coinCenter_area）
+# 2. 精简我的页面功能栏（移除我的收藏/我的证件/转存与订阅）及积分活动区
+# 3. 关闭底部库库 AI（云一朵）Tab 入口开关（ai_cloud_tab_mode_iOS = 0）
+# 4. 完整保留 video_subtitle_config_area 与 switch_config_area 等字幕与自定义分享配置
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then response.json.jq("del(.iphone_splash_base_config_area, .iphone_splash_bidding_config_area, .iphone_splash_cold_bidding_config_area, .iphone_splash_hot_bidding_config_area, .splash_advertise_fetch_config_area, .splash_advertise_type_area, .splash_uid_shield_area, .thrid_ad_buads_service, .thrid_ad_funads_service, .business_ad_config_area, .ios_ad_crowd_config_area, .abroad_advertise_config_area, .bdnc_commerce_video_ad_area_pad, .business_video_ad_area, .document_advertisement_area, .personal_activity_area, .coinCenter_area) | if (.my_settings | type) == \"object\" and (.my_settings.cfg_list | type) == \"array\" then .my_settings.cfg_list |= map(select(.cfg_category_key != \"setting_my_points\" and .cfg_category_key != \"activity_area\") | if .cfg_category_key == \"setting_function_area\" and (.node_list | type) == \"array\" then .node_list |= map(select(.node_key != \"collect\" and .node_key != \"my_cards\" and .node_key != \"my_transfer\")) else . end) else . end | if (.magictrick | type) == \"object\" and (.magictrick.cfg_list | type) == \"array\" then .magictrick.cfg_list |= map(if .node_key == \"ai_cloud_tab_iOS_node\" then .ai_cloud_tab_mode_iOS = \"0\" elif .node_key == \"ai_cloud_tab_pkg_node\" then .switch_on = \"0\" else . end) else . end")
 
 # 说明：/api/plugin/get? 必须放行，拦截会导致重装后视频字幕无法加载渲染
 
 # 签到任务配置
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
+
+# 我的页面金币乐园卡片数据接口
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/coins\/(center\/notice|taskcenter\/checkdevmp)/i then reject_dict(200)
 
 # 弹窗配置、信息流广告
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\?/i then reject_dict(200)
