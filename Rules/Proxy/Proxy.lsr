@@ -1,0 +1,35 @@
+# 名称：Proxy 代理分流规则集
+# 说明：适用于 Loon [Remote Rule]，建议指向代理策略组
+# 更新：2026-12-30
+
+# > 开发与代码托管
+DOMAIN-SUFFIX,bit.ly
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,github.io
+DOMAIN-SUFFIX,gitlab.com
+
+# > Google 与 YouTube
+DOMAIN-SUFFIX,gmail.com
+DOMAIN-SUFFIX,google.com
+DOMAIN-SUFFIX,googleapis.com
+DOMAIN-SUFFIX,googlevideo.com
+DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,youtu.be
+DOMAIN-SUFFIX,youtube.com
+DOMAIN-SUFFIX,yt.be
+DOMAIN-SUFFIX,yt3.ggpht.com
+DOMAIN-SUFFIX,ytimg.com
+
+# > 社交平台
+DOMAIN,pbs.twimg.com
+DOMAIN-SUFFIX,twitter.com
+
+# > 技术社区与论坛
+DOMAIN-SUFFIX,nodeseek.com
+DOMAIN-SUFFIX,v2ex.com
+
+# > 资源站点与 PT
+DOMAIN,www.leijing1.com
+DOMAIN-SUFFIX,m-team.cc
+DOMAIN-SUFFIX,nyaa.si
+DOMAIN-SUFFIX,t66y.com

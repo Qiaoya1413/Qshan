@@ -1,0 +1,29 @@
+#!name = 小白智慧打印去广告
+#!desc = 移除小白智慧打印应用内广告、首页卡片推广、Banner 横幅及第三方广告 SDK 域名。
+#!author = Qiaoya1413
+#!tag = 去广告
+#!loon_version = 3.5.1(998)
+#!homepage = https://github.com/Qiaoya1413/Qshan
+#!date = 2026-12-30
+
+[Rule]
+# 第三方广告 SDK 与追踪域名
+DOMAIN,admin.hzjizhun.cn,REJECT-DROP
+DOMAIN,image.uczzd.cn,REJECT-DROP
+DOMAIN,inner-hw.huazirc.com,REJECT-DROP
+DOMAIN,inner.shunchangzhixing.com,REJECT-DROP
+DOMAIN,s.baertt.com,REJECT-DROP
+DOMAIN,tracker.yfanads.com,REJECT-DROP
+DOMAIN-SUFFIX,ad.gameley.com,REJECT-DROP
+DOMAIN-SUFFIX,ad.lovefree.cc,REJECT-DROP
+
+[Rewrite]
+# 小白智慧打印页面广告、卡片与横幅
+request if ${url} ~= /^https:\/\/epbox\.gongfudou\.com\/api\/v2\/(?:pages|ka_pians|users\/ad_info)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/epbox\.gongfudou\.com\/big_data\/v1\/(?:canvas|banners)/i then reject_dict(200)
+
+# 任务列表推广
+request if ${url} ~= /^https:\/\/xbkd\.wkandian\.com\/V5\/xiaobai\/getTaskList\.json/i then reject_dict(200)
+
+[MitM]
+hostname = epbox.gongfudou.com, xbkd.wkandian.com

@@ -1,0 +1,8 @@
+# 名称：Apple Update 屏蔽苹果系统更新规则集
+# 说明：适用于 Loon [Remote Rule]，建议指向 REJECT 策略
+# 更新：2026-12-30
+
+DOMAIN,gdmf.apple.com
+DOMAIN,mesu.apple.com
+DOMAIN,updates-http.cdn-apple.com
+DOMAIN,xp.apple.com

@@ -1,0 +1,43 @@
+#!name = 酷狗概念版去广告
+#!desc = 移除酷狗音乐概念版开屏广告、网关广告接口及腾讯音乐（TME）广告追踪。
+#!author = Qiaoya1413
+#!tag = 去广告
+#!loon_version = 3.5.1(998)
+#!homepage = https://github.com/Qiaoya1413/Qshan
+#!icon = https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1076.png
+#!date = 2026-12-30
+
+[Rule]
+# 酷狗广告与推广服务
+DOMAIN-SUFFIX,adservice.kugou.com,REJECT
+DOMAIN-SUFFIX,install2.kugou.com,REJECT
+
+# 腾讯音乐（TME）广告与统计
+DOMAIN-SUFFIX,ad.tencentmusic.com,REJECT
+DOMAIN-SUFFIX,adstats.tencentmusic.com,REJECT
+DOMAIN-SUFFIX,mc.tencentmusic.com,REJECT
+DOMAIN-SUFFIX,tmead.y.qq.com,REJECT
+
+# 腾讯广告分发节点
+DOMAIN-SUFFIX,p.l.qq.com,REJECT
+DOMAIN-SUFFIX,us.l.qq.com,REJECT
+
+# 以下公共广告域名默认注释，避免误伤其他应用；按需自行取消注释
+# DOMAIN-SUFFIX,api-adservices.apple.com,REJECT
+# DOMAIN-SUFFIX,e.qq.com,REJECT
+# DOMAIN-SUFFIX,gdt.qq.com,REJECT
+# DOMAIN-SUFFIX,mdt.qq.com,REJECT
+
+[Rewrite]
+# 酷狗广告网关与概念版初始化广告
+request if ${url} ~= /^https:\/\/gateway(?:3|retry)?\.kugou\.com\/ads\.gateway\//i then reject_dict(200)
+request if ${url} ~= /^https:\/\/gateway\.kugou\.com\/youth\/api\/user\/v1\/init/i then reject_dict(200)
+
+# 酷狗广告追踪配置
+request if ${url} ~= /^https?:\/\/mobilelog\.kugou\.com\/adtrackconfig\.json$/i then reject_dict(200)
+
+# TME 压缩广告下发接口
+request if ${url} ~= /^https:\/\/tmeadcomm\.y\.qq\.com\/maproxy\/getPbCompressAd/i then reject(200)
+
+[MitM]
+hostname = gateway.kugou.com, gateway3.kugou.com, gatewayretry.kugou.com, mobilelog.kugou.com, tmeadcomm.y.qq.com

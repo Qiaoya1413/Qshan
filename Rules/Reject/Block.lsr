@@ -1,0 +1,67 @@
+# 名称：Block 广告与追踪拦截规则集
+# 说明：适用于 Loon [Remote Rule]，建议指向 REJECT 策略（规则集不含策略字段）
+# 更新：2026-12-30
+
+# > 安全浏览限制与设备指纹追踪
+DOMAIN,lookup.api.bsb.baidu.com
+DOMAIN-SUFFIX,shuzilm.cn
+DOMAIN-SUFFIX,u3.ucweb.com
+DOMAIN-KEYWORD,safebrowsing.
+
+# > 金融与支付
+# 建设银行
+DOMAIN-KEYWORD,adv.ccb.com
+# 云闪付
+DOMAIN,ads.95516.com
+DOMAIN,switch.cup.com.cn
+
+# > 运营商广告
+# 中国联通
+DOMAIN-SUFFIX,m1.ad.10010.com
+# 中国电信
+DOMAIN,ad.21cn.com
+DOMAIN,ad.k.21cn.com
+DOMAIN,admarket.21cn.com
+DOMAIN,adshows.21cn.com
+IP-CIDR,122.229.8.47/32,no-resolve
+IP-CIDR,122.229.29.89/32,no-resolve
+
+# > 出行与地图
+# 百度地图
+DOMAIN,afdconf.baidu.com
+DOMAIN,lc.map.baidu.com
+# 滴滴
+DOMAIN,gwp.xiaojukeji.com
+# 交管 12123 及关联广告
+DOMAIN-SUFFIX,alexametrics.com
+DOMAIN-SUFFIX,new.xiongzhangad.com
+DOMAIN-SUFFIX,v3.fstats.xyz
+DOMAIN-SUFFIX,wss.haoyundmn.com
+DOMAIN-KEYWORD,in-page-push
+
+# > 生活与运动
+# 58 同城
+DOMAIN,track.58.com
+DOMAIN,tracklog.58.com
+# Keep
+DOMAIN,apm.gotokeep.com
+DOMAIN,hc-ssp.sm.cn
+DOMAIN,kad.gotokeep.com
+
+# > 社交、影音与工具
+# 微信
+DOMAIN,badjs.weixinbridge.com
+DOMAIN-SUFFIX,wxs.qq.com
+# 喜马拉雅
+DOMAIN-SUFFIX,adsehera.ximalaya.com
+# 蓝奏云
+DOMAIN,statics.woozooo.com
+# 作业帮 / 作业精灵
+DOMAIN-SUFFIX,api.yfanads.com
+DOMAIN-SUFFIX,syh.zybang.com
+
+# > 第三方广告平台及其他
+# Google Ads
+DOMAIN,googleads.g.doubleclick.net
+# 其他广告图片域名
+DOMAIN-SUFFIX,img.yalayi.net
