@@ -1,50 +1,66 @@
 #!name = 百度网盘去广告
-#!desc = 移除开屏广告、视频前贴片广告、我的页面游戏中心/SVIP10福利横幅/任务系统广告/帮助与反馈、首页卡片与弹窗、分享页群名片/生成特殊口令/创建分享拿现金推广，精简工具栏；请求阶段精准屏蔽 getsyscfg 广告与推广区并零改写透传响应，100% 完整保留视频字幕加载、自动填充提取码、自定义提取码、我的分享管理通知及 SVIP 特权。
+#!desc = 极致净化百度网盘：请求阶段白名单精简 getsyscfg（从 1.7MB 压至 <35KB 并彻底剔除 200+ 广告/营销/任务/AI/明星皮肤区），响应阶段毫秒级显式关闭开屏加载与等待超时、SVIP10 福利横幅及激励弹窗；清空帮助与反馈入口，拦截新人券包弹窗、ADX 开屏竞价、游戏中心、任务系统及商城推广；100% 完整保留视频字幕加载、自动填充提取码、自定义提取码、我的分享管理通知及 SVIP 特权。
 #!openUrl = https://apps.apple.com/app/id547166701
 #!author = Qiaoya1413
 #!tag = 去广告
 #!loon_version = 3.5.1(998)
 #!homepage = https://github.com/Qiaoya1413/Qshan
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduNetDisk.png
-#!date = 2026-12-30
+#!date = 2026-12-31
+
+[Rule]
+# 第三方开屏/移动广告追踪 SDK
+DOMAIN, iosid.zhangyuyidong.cn, REJECT
 
 [Rewrite]
-# 应用配置（<64KB 响应，精准剔除视频贴片预加载、活动弹窗、借现金、小说书架及广告/分销/帮助反馈/积分开关，保留分享与 SVIP 特权）
-response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then response.json.jq("if (.list | type) == \"array\" then .list |= map(select(.conf_key != \"private_video_preload\" and .conf_key != \"public_activite_setting\" and .conf_key != \"novel_service_bookshelf\" and .conf_key != \"private_grid_settingpage_feature_version\") | if .conf_key == \"public_system_setting\" and (.value | type) == \"string\" then .value |= (try (fromjson | .advertise_video_switch = 0 | .advertise_video_download_switch = 0 | .setting_page_advertise_banner_present_switch = 0 | .commerce_qrcode_duxiaoman_switch = 0 | .how_share_distribution_prompt = 0 | .share_distribution_prompt = \"\" | .ufo_svip_main_page_switch = 0 | .feedbackRobotSwitch = 0 | .credits_url = \"\" | tojson) catch .) else . end) else . end")
+# 1. 应用配置（<64KB 响应，剔除视频贴片预加载/活动弹窗/小说书架/设置页推广，清空帮助与反馈 URL 及积分/分销推广开关）
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getconfig\?/i then response.json.jq("if (.list? | type) == \"array\" then .list |= map(select(.conf_key != \"private_video_preload\" and .conf_key != \"public_activite_setting\" and .conf_key != \"novel_service_bookshelf\" and .conf_key != \"private_grid_settingpage_feature_version\") | if .conf_key == \"public_system_setting\" and (.value? | type) == \"string\" then .value |= (try (fromjson | .advertise_video_switch = 0 | .advertise_video_download_switch = 0 | .setting_page_advertise_banner_present_switch = 0 | .commerce_qrcode_duxiaoman_switch = 0 | .how_share_distribution_prompt = 0 | .share_distribution_prompt = \"\" | .share_distribution_sign_main_prompt = \"\" | .share_distribution_un_sign_main_prompt = \"\" | .ufo_svip_main_page_switch = 0 | .ufo_svip_level = 0 | .ufo_normal_main_page_url = \"\" | .ufo_svip_main_page_url = \"\" | .feedbackRobotSwitch = 0 | .credits_url = \"\" | tojson) catch .) else . end) else . end")
 
-# 系统配置（请求阶段屏蔽 15 个开屏/商业广告区 + 我的页面游戏中心/SVIP10福利横幅/任务系统/帮助与反馈/弹窗推广区 + 分享页群名片；
-# 响应阶段零改写高速透传，彻底避免 HTTP/2 大包超时断流，完整保留自动填充提取码、自定义提取码、我的分享管理及视频字幕）
-request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then request.body.replace(/(?:iphone_splash_base_config_area|iphone_splash_bidding_config_area|iphone_splash_cold_bidding_config_area|iphone_splash_hot_bidding_config_area|splash_advertise_fetch_config_area|splash_advertise_type_area|splash_uid_shield_area|thrid_ad_buads_service|thrid_ad_funads_service|business_ad_config_area|ios_ad_crowd_config_area|abroad_advertise_config_area|bdnc_commerce_video_ad_area_pad|business_video_ad_area|document_advertisement_area|bdnc_commerce_config_area|bdnc_commerce_expire_alert_area|bdpan_home_launched_alert_config_area|bdpan_new_feed_back_system_config_area|business_guide_config_area|coinCenter_area|enterprise_banner_area|iOS_share_with_group_area|ios_novel_commerce_config_area|kmp_function_switch_area|my_settings|personal_activity_area|public_guide_config|qiyu_user_feedback_config_area|scan_all_tool_banner_area|scan_home_alert_area|spring_festival_activity_area|transVipShow_always_area|widget_guide_area)/i, "ad_blocked")
+# 2. 系统配置 - 请求阶段白名单瘦身：仅保留分享/提取码/分享管理/视频字幕/文件传输备份等核心功能区，以及 4 个需显式置 "0" 的开关区；
+# 将其余 200+ 广告/商业化/任务系统/明星皮肤/AI 模板/搜索广告/弹窗区替换为 ad_blocked，使响应体从 ~1MB 降至 <35KB（彻底规避 HTTP/2 64KB 窗口超时）
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then request.body.replace(/%22cfg_category_key%22%3A%22(?!(?:switch_config_area|wechat_share_area|amis_share_module_config|shared_tab_area|share_tool_area|ios_pasteboard_config_area|video_subtitle_config_area|public_video_player_config|video_player_central_control_area|video_player_online_crash_fix_area|video_player_preload_area|video_player_ios16_orientation_adapter_area|video_player_list_config_area|video_bgmode_area|cloud_file_service|file_incremental_diff_area|file_preview_area|download_service_config_area|upload_config_area|upload_compress_area|transviewlist_area|backup_area|bdpan_exception_protect_area|security_guide_config_area|ios_network_request_config_area|pan_socket_area|file_tag_area|system_folder_area|image_original_preview_area|device_limit_area|document_preview_config_area|iphone_splash_base_config_area|splash_advertise_type_area|kmp_function_switch_area|app_launch_area)%22)[^%]+/i, "%22cfg_category_key%22%3A%22ad_blocked")
+
+# 3. 系统配置 - 响应阶段显式下发 "0"：响应体已压缩至 <35KB，毫秒级执行 jq，彻底破除缺键时 App 走本地默认开启值导致的 5 秒开屏空等与 SVIP10 横幅
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/getsyscfg\?/i then response.json.jq("(if (.iphone_splash_base_config_area?.cfg_list? | type) == \"array\" then .iphone_splash_base_config_area.cfg_list |= map(.cold_push_splash_enable = \"0\" | .bg_launch_hot_ad_switch = \"0\" | .hot_noad_scheme_splash_enable = \"0\" | .enable_splash_native_bidding = \"0\" | .ios_splash_load_timeout = \"0\" | .splash_window_dismiss_timeout = \"0\" | .bdnc_splash_bidding_load_concurrent_count = \"0\" | .qm_init_switch_ios = \"0\" | .rs_init_switch = \"0\") else . end) | (if (.splash_advertise_type_area?.cfg_list? | type) == \"array\" then .splash_advertise_type_area.cfg_list |= map(.switch = \"0\") else . end) | (if (.app_launch_area?.cfg_list? | type) == \"array\" then .app_launch_area.cfg_list |= map(if .node_key == \"app_launch_node\" then .af_task_wait_splash_dismiss_switch = \"0\" else . end) else . end) | (if (.kmp_function_switch_area?.cfg_list? | type) == \"array\" then .kmp_function_switch_area.cfg_list |= map(.svip10_card_switch = \"0\" | .svip10_card_close_btn_switch = \"1\") else . end) | (if (.switch_config_area?.cfg_list? | type) == \"array\" then .switch_config_area.cfg_list |= map(select(.node_key != \"profile_motivation_node\" and .node_key != \"cloud_doucment_print_guide_node\")) else . end)")
 
 # 说明：/api/plugin/get? 必须放行，拦截会导致重装后视频字幕无法加载渲染（含 subfont.ttf.zip 字体包）
 
-# 分享页精简：隐藏「生成特殊口令」开关
-response if ${url} ~= /^https:\/\/pan\.baidu\.com\/commandWord\/allowAccess/i then response.json.jq(".data.is_allow = false")
+# 4. 分享页精简：隐藏「生成特殊口令」开关
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/commandWord\/allowAccess/i then response.json.jq("if (.data? | type) == \"object\" then .data.is_allow = false else . end")
 
-# 签到任务与金币任务系统
+# 5. 我的页面会员引导精简：移除「直升V10得30T空间」子卡与升级加速提示（保留 SVIP 正常到期时间与权益）
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/user\?.*method=guide/i then response.json.jq("(if (.new_guide_data? | type) == \"object\" then .new_guide_data.sub_card_list = [] else . end) | del(.v10_guide)")
+
+# 6. 会员产品页与次级视频广告/搜索横幅开关关闭
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/product\?/i then response.json.jq("if (.data? | type) == \"object\" then .data.secondary_ad_video = \"0\" | .data.advanced_search_before_banner = 0 | .data.advanced_search_after_banner = 0 | .data.show_simple_print = 0 else . end")
+
+# 7. 启动新人券包/续费弹窗广告（unpacked_popup）
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/proxy\/guide/i then reject_dict(200)
+
+# 8. 签到任务、金币任务与积分商城信息流推广
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/coins\/(?:center\/notice|taskcenter\/checkdevmp)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/v2\/pointmall\/getdumallfeed/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/operation\/activitys\/shopping\/shop/i then reject_dict(200)
 
-# 我的页面游戏中心推荐与任务
+# 9. 我的页面游戏中心推荐与任务
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/v2\/gamecenter\//i then reject_dict(200)
 
-# 弹窗配置、信息流广告
-request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\?/i then reject_dict(200)
+# 10. 弹窗配置、活动配置与信息流广告
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/act\/api\/(?:activityentry|conf)\?/i then reject_dict(200)
 
-# 广告配置
+# 11. 开屏广告、ADX 竞价广告、视频前贴片广告与商业 DSP 广告
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/pan\.baidu\.com\/(?:buy\/ad(?:x\/|\/(?:get|conf))|rest\/2\.0\/membership\/advertise\/dsp)/i then reject_dict(200)
 
-# 视频前贴片广告与商业 DSP 广告
-request if ${url} ~= /^https:\/\/pan\.baidu\.com\/(buy\/ad\/(get|conf)|rest\/2\.0\/membership\/advertise\/dsp)/i then reject_dict(200)
-
-# 创建分享页「创建分享拿现金」分销推广提示
+# 12. 创建分享页「创建分享拿现金」分销推广提示
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/rest\/2\.0\/xpan\/fx\/user/i then reject_dict(200)
 
-# 搜索 - 热搜、智能推荐
+# 13. 搜索 - 热搜、智能推荐
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/recommend\/query\/list\?/i then reject_dict(200)
 
-# 工具栏精简（隐藏小说、短剧、打印、求职）
-response if ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\?/i then response.json.jq(".data.data |= map(select(.type != \"novel\" and .type != \"shortplay\" and .type != \"print\" and .type != \"job_hunt\"))")
+# 14. 工具栏精简（隐藏小说、短剧、打印、求职）
+response if ${url} ~= /^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\?/i then response.json.jq("if (.data?.data? | type) == \"array\" then .data.data |= map(select(.type != \"novel\" and .type != \"shortplay\" and .type != \"print\" and .type != \"job_hunt\")) else . end")
 
 [MitM]
 hostname = pan.baidu.com
